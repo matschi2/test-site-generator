@@ -12,7 +12,10 @@ def extract_markdown_title(markdown: str) -> str:
 
 
 def generate_page(
-    from_path: Path | str, template_path: Path | str, dest_path: Path | str
+    from_path: Path | str,
+    template_path: Path | str,
+    dest_path: Path | str,
+    html_base_path: str,
 ) -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
@@ -24,8 +27,11 @@ def generate_page(
     html_text = markdown_to_html_node(markdown).to_html()
     title = extract_markdown_title(markdown)
 
-    output_text = template.replace("{{ Title }}", title).replace(
-        "{{ Content }}", html_text
+    output_text = (
+        template.replace("{{ Title }}", title)
+        .replace("{{ Content }}", html_text)
+        .replace('href="/', f'href="{html_base_path}')
+        .replace('src="/', f'src="{html_base_path}')
     )
 
     with open(dest_path, "w") as f:
